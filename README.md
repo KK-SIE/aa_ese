@@ -1,2 +1,319 @@
-# adsim_ese
-Explainable Statistical Evaluation (ESE) framework for systematically exploring parameter–KPI relationships in ADSim simulations.
+# ADSim Explainable Statistical Evaluation
+
+`adsim_ese` is a framework for the **Explainable Statistical Evaluation (ESE)** of ADSim simulations.
+
+Its purpose is to systematically explore and explain relationships between configurable simulation parameters, intermediate system behavior, and resulting key performance indicators (KPIs), including potentially safety-relevant outcomes.
+
+> **Status:** This repository is in the conceptual and initial implementation phase. The interfaces, configuration structure, statistical methods, and repository architecture described below are preliminary and will be refined iteratively using representative ADSim use cases.
+
+## Motivation
+
+Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.
+
+ESE extends ADSim simulations by supporting:
+
+- systematic parameter variation,
+- repeated and reproducible simulation runs,
+- collection of intermediate and final KPIs,
+- statistical analysis of parameter–KPI relationships,
+- identification of influential parameters and parameter interactions,
+- explainable presentation of observed effects,
+- traceability from evaluation results back to experiment configurations and raw simulation outputs.
+
+A representative analysis chain could be:
+
+```text
+camera field-of-view occlusion
+    → object detection performance
+    → AEB activation
+    → stopping distance or impact speed
+```
+
+The framework is not limited to AEB. It is intended to support different ADSim scenarios, functions, sensors, environmental conditions, impairments, and evaluation questions.
+
+## Objectives
+
+The project aims to provide a reusable experiment layer around ADSim simulations that can:
+
+1. configure simulation experiments independently of the simulation implementation,
+2. execute parameter combinations and repetitions reproducibly,
+3. collect structured simulation results and KPIs,
+4. analyze statistically meaningful relationships,
+5. distinguish direct effects, interactions, and random variation,
+6. communicate findings in an interpretable and traceable form.
+
+The initial focus is exploratory evaluation and hypothesis generation. Confirmatory statistical testing, formal safety argumentation, and qualification of simulation evidence may be added later where methodologically appropriate.
+
+## Conceptual Position within ADSim
+
+Continuous Integration, Continuous Development, and Explainable Statistical Evaluation may use the same algorithmic simulation interface while serving different purposes.
+
+| Application | Primary purpose | Typical question |
+|---|---|---|
+| Continuous Integration (CI) | Detect unintended functional or KPI regressions | Did a code change degrade an expected result? |
+| Continuous Development (CD) | Support reproducible collaborative development and testing | Can contributors execute and compare the same configured example? |
+| Explainable Statistical Evaluation (ESE) | Explore and explain parameter–KPI relationships | Which conditions influence the result, and how? |
+
+The intended common simulation interface is a callable function such as:
+
+```python
+result = run_simulation(config)
+```
+
+The configuration describes the scenario, system parameters, experiment parameters, and requested outputs. The returned result should contain structured KPIs, relevant intermediate values, execution metadata, and status information.
+
+The final interface will be developed jointly with representative ADSim simulations and should require only limited adaptation of existing examples.
+
+## Scope
+
+### In scope
+
+- YAML-based experiment definitions,
+- parameter sweeps and selected experiment designs,
+- deterministic and stochastic simulation runs,
+- repetitions and controlled random seeds,
+- structured collection of KPIs and intermediate signals,
+- tabular storage of experiment results,
+- descriptive and exploratory statistical evaluation,
+- analysis of parameter effects and interactions,
+- explainable tables and visualizations,
+- reusable adapters for ADSim simulations.
+
+### Initially out of scope
+
+- replacement of the underlying ADSim simulation logic,
+- a fixed domain-specific KPI catalogue,
+- automated proof of functional safety compliance,
+- causal claims without an appropriate experimental design,
+- optimization of one specific ADAS function only,
+- a stable public API before the first reference implementation has been evaluated.
+
+## Intended Workflow
+
+1. Select an ADSim simulation or example.
+2. Expose it through a minimal callable simulation interface.
+3. Define experiment parameters, ranges, and constraints.
+4. Configure repetitions, seeds, and requested outputs.
+5. Execute the experiment reproducibly.
+6. Store the configuration, run metadata, intermediate values, and KPIs.
+7. Analyze statistical relationships, effects, and interactions.
+8. Generate explainable tables, plots, and a concise evaluation report.
+9. Use the findings to formulate new hypotheses or refine the experiment design.
+
+## Preliminary Configuration Concept
+
+Experiments should be configurable independently of the underlying simulation implementation, preferably using YAML.
+
+The following example illustrates the intended direction:
+
+```yaml
+experiment:
+  name: aeb_camera_occlusion
+  description: Explore the effect of camera occlusion on AEB performance
+  repetitions: 10
+  base_seed: 42
+
+simulation:
+  entry_point: examples.aeb_example:run_simulation
+  timeout_s: 120
+
+parameters:
+  camera_occlusion:
+    values: [0.0, 0.1, 0.2, 0.3, 0.4]
+  initial_speed_mps:
+    values: [8.33, 13.89]
+  pedestrian_distance_m:
+    values: [20.0, 30.0, 40.0]
+
+kpis:
+  - pedestrian_detected
+  - first_detection_distance_m
+  - aeb_triggered
+  - brake_trigger_distance_m
+  - stopping_distance_m
+  - collision_occurred
+  - impact_speed_mps
+
+outputs:
+  directory: results/aeb_camera_occlusion
+  save_run_results: true
+  save_intermediate_values: true
+```
+
+This structure is preliminary and will be refined during implementation. In particular, parameter constraints, distributions, experiment designs, result schemas, and version metadata still need to be specified.
+
+## Preliminary Simulation Interface
+
+A simulation adapter should accept one resolved run configuration and return a structured result.
+
+```python
+from collections.abc import Mapping
+from typing import Any
+
+
+def run_simulation(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Execute one configured simulation run and return structured results."""
+    ...
+```
+
+A preliminary result could contain:
+
+```python
+{
+    "status": "completed",
+    "seed": 42,
+    "parameters": {
+        "camera_occlusion": 0.2,
+        "initial_speed_mps": 13.89,
+        "pedestrian_distance_m": 30.0,
+    },
+    "intermediate": {
+        "pedestrian_detected": True,
+        "first_detection_distance_m": 22.4,
+        "aeb_triggered": True,
+        "brake_trigger_distance_m": 17.8,
+    },
+    "kpis": {
+        "stopping_distance_m": 28.6,
+        "collision_occurred": False,
+        "impact_speed_mps": 0.0,
+    },
+    "metadata": {
+        "simulation_version": "development",
+        "execution_time_s": 1.84,
+    },
+}
+```
+
+The separation between parameters, intermediate values, KPIs, and metadata is intended to make the functional chain visible and support explainable evaluation.
+
+## Initial Reference Use Case
+
+The first reference use case should demonstrate the complete ESE workflow with a manageable ADSim example.
+
+A suitable candidate is an AEB simulation with camera impairment:
+
+- **Input parameters:** impairment or occlusion level, initial speed, pedestrian distance, lighting or weather condition, random seed.
+- **Intermediate observations:** object detection, confidence, first detection time or distance, AEB decision, brake trigger point.
+- **Outcome KPIs:** stopping distance, minimum distance, collision occurrence, impact speed.
+- **Evaluation questions:**
+  - How strongly does camera impairment affect detection and AEB performance?
+  - At which impairment levels do relevant changes become visible?
+  - How does initial speed interact with impairment severity?
+  - Which intermediate step explains a change in the final KPI?
+
+This use case is intended as a technical demonstrator, not as a complete safety assessment.
+
+## Statistical Evaluation
+
+The initial implementation should begin with transparent and interpretable methods. Depending on data type and experiment design, these may include:
+
+- descriptive statistics and distributions,
+- grouped KPI comparisons,
+- correlations and rank correlations,
+- confidence intervals,
+- regression models,
+- analysis of main effects and interactions,
+- sensitivity measures,
+- decision-tree-based exploratory explanations,
+- robustness checks across seeds and repetitions.
+
+The selected method must be documented together with its assumptions and limitations. Statistical association must not automatically be interpreted as causation.
+
+## Reproducibility and Traceability
+
+Each experiment should retain sufficient information to reproduce and interpret its results, including where available:
+
+- complete experiment configuration,
+- resolved parameter values,
+- random seeds,
+- simulation and ESE software versions,
+- source repository and commit identifier,
+- execution timestamp and runtime information,
+- status, warnings, and errors,
+- raw run results,
+- derived datasets,
+- analysis configuration and generated outputs.
+
+## Preliminary Repository Structure
+
+The following structure is a starting point and may evolve with the first implementation:
+
+```text
+adsim_ese/
+├── README.md
+├── pyproject.toml
+├── configs/
+│   └── aeb_camera_occlusion.yaml
+├── examples/
+│   └── aeb_camera_occlusion.py
+├── src/
+│   └── adsim_ese/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── experiment.py
+│       ├── runner.py
+│       ├── results.py
+│       └── analysis.py
+├── tests/
+└── results/
+```
+
+The `results/` directory should normally contain generated output and may be excluded from version control except for selected reference results.
+
+## Initial Development Goals
+
+The first development phase will focus on:
+
+- [ ] defining a minimal `run_simulation()` interface,
+- [ ] defining a generic result structure,
+- [ ] loading and validating experiment definitions from YAML,
+- [ ] resolving parameter combinations reproducibly,
+- [ ] controlling repetitions and random seeds,
+- [ ] executing one simulation adapter,
+- [ ] collecting results in a tabular format,
+- [ ] recording configuration and software metadata,
+- [ ] implementing an initial statistical evaluation,
+- [ ] generating first explainable tables and visualizations,
+- [ ] demonstrating the complete workflow with one ADSim example.
+
+## Design Principles
+
+- **Reproducibility:** Configurations, seeds, code versions, and analysis steps should be traceable.
+- **Modularity:** Experiment definition, execution, storage, analysis, and reporting should remain separable.
+- **Explainability:** Results should reveal understandable links between parameters, intermediate behavior, and KPIs.
+- **Extensibility:** New simulations, parameters, KPIs, experiment designs, and analysis methods should be easy to add.
+- **Compatibility:** Existing ADSim examples should require only limited adaptation.
+- **Traceability:** Derived findings should remain linked to configurations and raw simulation outputs.
+- **Methodological transparency:** Assumptions, uncertainty, and limitations should be stated explicitly.
+- **Incremental development:** Interfaces should be stabilized only after evaluation with representative use cases.
+
+## Open Design Questions
+
+The following questions will guide the initial joint development:
+
+1. What is the smallest useful and sufficiently generic `run_simulation()` interface?
+2. Which fields are mandatory in every run result?
+3. How should scalar KPIs, time series, events, and artifacts be represented?
+4. How should simulations expose configurable parameters without duplicating configuration logic?
+5. Which experiment designs should be supported first: full factorial sweeps, one-factor-at-a-time studies, or sampled designs?
+6. How should failed, invalid, or timed-out runs be represented and analyzed?
+7. Which metadata are required for reproducibility across ADSim repositories?
+8. Which statistical methods provide the best balance between explanatory value, robustness, and implementation effort?
+9. How can ESE outputs later contribute to structured safety evidence without overstating their validity?
+
+## Contributing
+
+The repository currently serves as a shared development space for refining the ESE concept and implementing the first reference workflow.
+
+Contributions should initially focus on small, reviewable steps. Proposed interface or schema changes should be demonstrated with a concrete use case and documented in the corresponding pull request.
+
+## Contributors
+
+- Prof. Dr. Stefan-Alexander Schneider
+- Krisnakumar Mananyanar
+
+## License
+
+The license for this repository has not yet been specified.
+

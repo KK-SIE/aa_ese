@@ -317,3 +317,7 @@ Contributions should initially focus on small, reviewable steps. Proposed interf
 
 The license for this repository has not yet been specified.
 
+## Documentation
+
+[Explainable Statistical Evaluation of Emergency Braking Functions in Scenario-Based Safety Testing](https://github.com/Aakriti-ADAS/adsim_ese/releases/tag/docs-1.0) 
+

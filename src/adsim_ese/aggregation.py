@@ -34,11 +34,23 @@ def aggregate_results(output_directory: str | Path) -> Path:
             f"No ESE results found in: {results_path}"
         )
 
+    factor_columns = [
+        column
+        for column in rows[0]
+        if column.startswith("factors.")
+    ]
+
     parameter_columns = [
         column
         for column in rows[0]
         if column.startswith("parameters.")
     ]
+
+    grouping_columns = (
+        factor_columns
+        if factor_columns
+        else parameter_columns
+    )
 
     kpi_columns = [
         column
@@ -49,7 +61,7 @@ def aggregate_results(output_directory: str | Path) -> Path:
     groups: dict[tuple[str, ...], list[dict[str, str]]] = OrderedDict()
 
     for row in rows:
-        key = tuple(row[column] for column in parameter_columns)
+        key = tuple(row[column] for column in grouping_columns)
         groups.setdefault(key, []).append(row)
 
     summary_rows: list[dict[str, Any]] = []
@@ -57,7 +69,7 @@ def aggregate_results(output_directory: str | Path) -> Path:
     for key, group_rows in groups.items():
         summary_row: dict[str, Any] = {
             column: value
-            for column, value in zip(parameter_columns, key)
+            for column, value in zip(grouping_columns, key)
         }
 
         for column in kpi_columns:

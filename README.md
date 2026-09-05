@@ -242,6 +242,80 @@ Non-numerical and non-boolean KPIs remain available in `results.csv` but are not
 
 Standard deviation, confidence intervals, significance tests, visualization, and inferential statistical evaluation remain intentionally deferred to subsequent milestones.
 
+### Milestone v0.6 - Nested Configuration Sweeps
+
+ESE v0.6 extends parameter sweeps beyond flat entries under `parameters`.
+
+Sweep factors may now address existing nested configuration values using dotted paths.
+
+For example:
+
+```yaml
+sweep:
+  vehicles.ego.controller.reaction_delay_s:
+    - 0.0
+    - 0.5
+
+  vehicles.crossing.start_delay_s:
+    - 0.0
+    - 1.0
+```
+
+Each dotted path must already exist in the base experiment configuration.
+
+Invalid paths are rejected explicitly instead of silently creating new configuration structures.
+
+Existing flat sweep syntax remains backward-compatible:
+
+```yaml
+sweep:
+  initial_speed_mps:
+    - 10.0
+    - 15.0
+```
+
+Flat sweep names are interpreted as entries below `parameters`.
+
+For every resolved run, ESE records the effective sweep factors under:
+
+```yaml
+experiment:
+  factors:
+    parameters.initial_speed_mps: 10.0
+```
+
+or, for nested configuration sweeps:
+
+```yaml
+experiment:
+  factors:
+    vehicles.ego.controller.reaction_delay_s: 0.5
+```
+
+These factors are propagated into the derived result table as `factors.*` columns.
+
+For example:
+
+```text
+factors.vehicles.ego.controller.reaction_delay_s
+```
+
+When factor columns are present, `summary.csv` groups repeated runs by `factors.*`.
+
+For experiments without explicit factors, v0.5 behaviour remains unchanged and grouping falls back to `parameters.*`.
+
+The v0.6 implementation therefore adds:
+
+- dotted-path nested configuration sweeps,
+- explicit rejection of invalid sweep paths,
+- backward-compatible flat `parameters` sweeps,
+- canonical `experiment.factors` evidence,
+- `factors.*` columns in `results.csv`,
+- factor-based grouping in `summary.csv`,
+- a deterministic nested-configuration end-to-end smoke experiment.
+
+This capability was motivated by the ADSim Urban Digital Twin use case, where scientifically meaningful factors such as controller reaction delay are part of the nested scenario configuration rather than a separate flat parameter block.
+
 ## Motivation
 
 Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.

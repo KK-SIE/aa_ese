@@ -48,6 +48,9 @@ def consolidate_results(output_directory: str | Path) -> Path:
             "seed": experiment["seed"],
         }
 
+        factors = experiment.get("factors", {})
+        row.update(_flatten_section("factors", factors))
+
         for section in ("parameters", "intermediate", "kpis"):
             values = result.get(section, {})
             row.update(_flatten_section(section, values))

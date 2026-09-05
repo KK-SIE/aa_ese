@@ -3,6 +3,40 @@ from itertools import product
 from typing import Any
 
 
+def _set_existing_path(
+    config: dict[str, Any],
+    path: str,
+    value: Any,
+) -> None:
+    """Set an existing dotted configuration path.
+
+    Plain sweep names remain backward-compatible and are interpreted
+    as entries below ``parameters``.
+    """
+    if "." not in path:
+        config["parameters"][path] = value
+        return
+
+    keys = path.split(".")
+    target: Any = config
+
+    for key in keys[:-1]:
+        if not isinstance(target, dict) or key not in target:
+            raise ValueError(
+                f"Sweep path does not exist in configuration: {path}"
+            )
+        target = target[key]
+
+    final_key = keys[-1]
+
+    if not isinstance(target, dict) or final_key not in target:
+        raise ValueError(
+            f"Sweep path does not exist in configuration: {path}"
+        )
+
+    target[final_key] = value
+
+
 def resolve_runs(config: dict[str, Any]) -> list[dict[str, Any]]:
     """Resolve one experiment definition into concrete run configurations."""
     experiment = config["experiment"]
@@ -32,13 +66,28 @@ def resolve_runs(config: dict[str, Any]) -> list[dict[str, Any]]:
     run_index = 1
 
     for combination in combinations:
-        parameter_values = dict(zip(factor_names, combination))
+        factor_values_for_run = dict(zip(factor_names, combination))
 
         for repetition_index in range(repetitions):
             resolved = deepcopy(config)
 
-            resolved["parameters"].update(parameter_values)
+            factors: dict[str, Any] = {}
 
+            for path, value in factor_values_for_run.items():
+                _set_existing_path(
+                    resolved,
+                    path,
+                    value,
+                )
+
+                canonical_path = (
+                    path
+                    if "." in path
+                    else f"parameters.{path}"
+                )
+                factors[canonical_path] = value
+
+            resolved["experiment"]["factors"] = factors
             resolved["experiment"]["run"] = run_index
             resolved["experiment"]["repetition"] = repetition_index + 1
             resolved["experiment"]["seed"] = base_seed + repetition_index

@@ -1,0 +1,22 @@
+experiment:
+  name: ese_v06_nested_sweep
+  repetitions: 1
+  base_seed: 42
+
+simulation:
+  entry_point: examples.ese_v06_nested_sweep:run_simulation
+
+parameters: {}
+
+vehicles:
+  ego:
+    controller:
+      reaction_delay_s: 0.25
+
+sweep:
+  vehicles.ego.controller.reaction_delay_s:
+    - 0.0
+    - 0.5
+
+outputs:
+  directory: results/ese_v06_nested_sweep

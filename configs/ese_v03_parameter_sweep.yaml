@@ -1,0 +1,22 @@
+experiment:
+  name: ese_v03_parameter_sweep
+  repetitions: 2
+  base_seed: 42
+
+simulation:
+  entry_point: examples.ese_v01_smoke:run_simulation
+
+parameters:
+  pedestrian_distance_m: 30.0
+
+sweep:
+  initial_speed_mps:
+    - 10.0
+    - 15.0
+  impairment_level:
+    - 0.0
+    - 0.5
+    - 1.0
+
+outputs:
+  directory: results/ese_v03_parameter_sweep

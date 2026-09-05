@@ -18,9 +18,10 @@ def save_evidence(
 
     experiment = config["experiment"]
     repetition = experiment.get("repetition", 1)
+    run_index = experiment.get("run", repetition)
     seed = experiment["seed"]
 
-    run_id = f"run_{repetition:03d}_seed_{seed}"
+    run_id = f"run_{run_index:03d}_seed_{seed}"
     run_directory = output_root / run_id
 
     run_directory.mkdir(parents=True, exist_ok=False)

@@ -88,7 +88,53 @@ The v0.2 implementation therefore adds:
 - backward compatibility with v0.1 single-run configurations,
 - an automated test for deterministic repetition resolution.
 
-Parameter sweeps, statistical evaluation, visualization, and reporting remain intentionally deferred to subsequent milestones.
+Statistical evaluation, visualization, and reporting remain intentionally deferred to subsequent milestones.
+
+### Milestone v0.3 - Parameter Sweeps
+
+ESE v0.3 extends controlled repetitions to systematic parameter variation.
+
+An experiment may define multiple sweep factors:
+
+```yaml
+sweep:
+  initial_speed_mps:
+    - 10.0
+    - 15.0
+  impairment_level:
+    - 0.0
+    - 0.5
+    - 1.0
+```
+
+ESE resolves the Cartesian product of all factor values and combines each parameter combination with the configured repetitions.
+
+For two speed values, three impairment levels, and two repetitions, ESE therefore resolves:
+
+```text
+2 x 3 parameter combinations x 2 repetitions = 12 runs
+```
+
+The same repetition uses the same deterministic seed across all parameter combinations. This supports paired comparisons between parameter settings while reducing variation caused solely by different random realizations.
+
+Each resolved run records:
+
+- an experiment-wide run index,
+- the concrete parameter values,
+- the repetition number,
+- the deterministic seed,
+- its individual evidence package.
+
+The v0.3 implementation therefore adds:
+
+- generic Cartesian parameter sweeps,
+- deterministic ordering of resolved parameter combinations,
+- experiment-wide run indices,
+- paired deterministic seeds across parameter combinations,
+- compatibility with v0.1 single runs and v0.2 repetitions,
+- an automated test for deterministic parameter-sweep resolution.
+
+Statistical evaluation, visualization, and reporting remain intentionally deferred to subsequent milestones.
 
 ## Motivation
 

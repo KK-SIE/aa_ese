@@ -1,0 +1,13 @@
+experiment:
+  name: ese_v01_smoke
+  seed: 42
+
+simulation:
+  entry_point: examples.ese_v01_smoke:run_simulation
+
+parameters:
+  initial_speed_mps: 13.89
+  pedestrian_distance_m: 30.0
+
+outputs:
+  directory: results/ese_v01_smoke

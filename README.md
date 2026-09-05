@@ -6,6 +6,55 @@ Its purpose is to systematically explore and explain relationships between confi
 
 > **Status:** This repository is in the conceptual and initial implementation phase. The interfaces, configuration structure, statistical methods, and repository architecture described below are preliminary and will be refined iteratively using representative ADSim use cases.
 
+## Current Development Strategy
+
+The implementation follows the principle:
+
+> **Methodological vertical slice before functional completeness.**
+
+The first objective is deliberately small:
+
+> **ESE shall turn a single ADSim scenario into a reproducible experiment.**
+
+### Milestone v0.1 - Single Reproducible Run
+
+ESE v0.1 establishes the minimal end-to-end experiment workflow:
+
+```text
+experiment YAML
+    -> resolved configuration
+    -> generic ESE runner
+    -> dynamic run_simulation(config)
+    -> structured result
+    -> self-contained evidence package
+```
+
+The current reference implementation supports:
+
+- loading a YAML experiment definition,
+- minimal configuration validation,
+- dynamically loading a simulation entry point,
+- executing one `run_simulation(config)` adapter,
+- returning structured parameters, intermediate observations, KPIs, and metadata,
+- retaining the experiment definition and resolved configuration,
+- storing the structured result and run metadata,
+- recording the random seed and UTC execution timestamp,
+- a reproducibility smoke test for identical configuration and seed.
+
+A run produces an evidence package of the form:
+
+```text
+results/<experiment>/<run_id>/
++-- experiment.yaml
++-- resolved_config.yaml
++-- result.json
++-- metadata.json
+```
+
+The v0.1 smoke simulation is intentionally simple and is used only to validate the ESE execution method independently of a specific ADSim use case.
+
+Parameter sweeps, repetitions, statistical evaluation, visualization, and reporting are intentionally deferred to subsequent milestones.
+
 ## Motivation
 
 Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.

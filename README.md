@@ -186,6 +186,62 @@ The v0.4 implementation adds:
 
 Statistical aggregation, visualization, and inferential evaluation remain intentionally deferred to subsequent milestones.
 
+### Milestone v0.5 - Descriptive Aggregation
+
+ESE v0.5 aggregates repeated runs of the same parameter combination into a deterministic descriptive experiment summary.
+
+After `results.csv` has been created, ESE automatically creates:
+
+```text
+summary.csv
+```
+
+in the experiment output directory.
+
+Runs are grouped by their complete `parameters.*` combination.
+
+For numerical `kpis.*`, ESE reports:
+
+- `count`
+- `mean`
+- `min`
+- `max`
+
+For boolean `kpis.*`, ESE reports:
+
+- `count`
+- `true_count`
+- `true_rate`
+
+For example:
+
+```text
+parameters.impairment_level,kpis.stopping_distance_m.count,kpis.stopping_distance_m.mean,kpis.collision_occurred.true_rate
+0.0,3,20.5,0.0
+0.5,3,22.5,1.0
+```
+
+The experiment artifact chain is therefore:
+
+```text
+run evidence -> results.csv -> summary.csv
+```
+
+The individual run evidence remains the primary evidence. `results.csv` remains the run-level experiment table, while `summary.csv` is a derived descriptive summary that can be regenerated from `results.csv`.
+
+The v0.5 implementation adds:
+
+- grouping by complete parameter combinations,
+- descriptive aggregation of numerical KPIs,
+- event-rate aggregation of boolean KPIs,
+- automatic generation of `summary.csv` after `results.csv`,
+- a deterministic seed-dependent aggregation smoke experiment,
+- an automated aggregation test including a mixed boolean outcome.
+
+Non-numerical and non-boolean KPIs remain available in `results.csv` but are not aggregated in v0.5.
+
+Standard deviation, confidence intervals, significance tests, visualization, and inferential statistical evaluation remain intentionally deferred to subsequent milestones.
+
 ## Motivation
 
 Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.

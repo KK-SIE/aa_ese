@@ -1,0 +1,17 @@
+experiment:
+  name: ese_v05_aggregation
+  repetitions: 3
+  base_seed: 42
+
+simulation:
+  entry_point: examples.ese_v05_aggregation:run_simulation
+
+parameters: {}
+
+sweep:
+  impairment_level:
+    - 0.0
+    - 0.5
+
+outputs:
+  directory: results/ese_v05_aggregation

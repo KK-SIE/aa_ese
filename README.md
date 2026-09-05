@@ -53,7 +53,42 @@ results/<experiment>/<run_id>/
 
 The v0.1 smoke simulation is intentionally simple and is used only to validate the ESE execution method independently of a specific ADSim use case.
 
-Parameter sweeps, repetitions, statistical evaluation, visualization, and reporting are intentionally deferred to subsequent milestones.
+Parameter sweeps, statistical evaluation, visualization, and reporting are intentionally deferred to subsequent milestones.
+
+### Milestone v0.2 - Controlled Repetitions
+
+ESE v0.2 extends the single reproducible run to a reproducible experiment consisting of controlled repetitions.
+
+An experiment may define:
+
+```yaml
+experiment:
+  name: ese_v02_repetitions
+  repetitions: 3
+  base_seed: 42
+```
+
+ESE deterministically resolves this experiment into concrete run configurations:
+
+```text
+experiment
+    -> repetition 1, seed 42
+    -> repetition 2, seed 43
+    -> repetition 3, seed 44
+```
+
+Each repetition is executed independently and receives its own evidence package. The original `experiment.yaml` retains the experiment-level definition, while each `resolved_config.yaml` records the concrete repetition number and seed used for that run.
+
+The v0.2 implementation therefore adds:
+
+- deterministic resolution of experiment repetitions,
+- deterministic derivation of per-run seeds from `base_seed`,
+- individual evidence packages for each repetition,
+- explicit repetition and seed traceability,
+- backward compatibility with v0.1 single-run configurations,
+- an automated test for deterministic repetition resolution.
+
+Parameter sweeps, statistical evaluation, visualization, and reporting remain intentionally deferred to subsequent milestones.
 
 ## Motivation
 

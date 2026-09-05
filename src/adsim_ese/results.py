@@ -16,8 +16,13 @@ def save_evidence(
     source_config_path = Path(config_path)
     output_root = Path(config["outputs"]["directory"])
 
-    run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ")
+    experiment = config["experiment"]
+    repetition = experiment.get("repetition", 1)
+    seed = experiment["seed"]
+
+    run_id = f"run_{repetition:03d}_seed_{seed}"
     run_directory = output_root / run_id
+
     run_directory.mkdir(parents=True, exist_ok=False)
 
     shutil.copy2(
@@ -38,7 +43,8 @@ def save_evidence(
     metadata = {
         "run_id": run_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "seed": config["experiment"]["seed"],
+        "repetition": repetition,
+        "seed": seed,
         "entry_point": config["simulation"]["entry_point"],
     }
 

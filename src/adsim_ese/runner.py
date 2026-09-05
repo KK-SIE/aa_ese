@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from adsim_ese.config import load_experiment_config
+from adsim_ese.consolidation import consolidate_results
 from adsim_ese.experiment import resolve_runs
 from adsim_ese.results import save_evidence
 
@@ -45,6 +46,8 @@ def run_experiment(config_path: str) -> list[tuple[dict[str, Any], str]]:
         )
 
         completed_runs.append((result, str(run_directory)))
+
+    consolidate_results(config["outputs"]["directory"])
 
     return completed_runs
 

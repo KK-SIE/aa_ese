@@ -136,6 +136,56 @@ The v0.3 implementation therefore adds:
 
 Statistical evaluation, visualization, and reporting remain intentionally deferred to subsequent milestones.
 
+### Milestone v0.4 - Experiment Result Table
+
+ESE v0.4 consolidates the individual evidence packages of one experiment into a deterministic experiment-level result table.
+
+After all resolved runs have completed successfully, ESE creates:
+
+```text
+results.csv
+```
+
+in the experiment output directory.
+
+The result table contains one row per resolved run and combines experiment execution information with structured simulation results.
+
+Columns include:
+
+- `run`
+- `repetition`
+- `seed`
+- `parameters.*`
+- `intermediate.*`
+- `kpis.*`
+
+For example:
+
+```text
+run,repetition,seed,parameters.initial_speed_mps,intermediate.aeb_triggered,kpis.collision_occurred
+1,1,42,10.0,True,False
+2,2,43,10.0,True,False
+```
+
+The table is derived from the existing evidence packages:
+
+```text
+resolved_config.yaml + result.json -> results.csv
+```
+
+The individual run evidence remains the primary evidence. `results.csv` is a derived experiment-level artifact and can therefore be regenerated from the stored evidence packages.
+
+The v0.4 implementation adds:
+
+- generic consolidation of individual run evidence,
+- deterministic run ordering,
+- dotted column names for parameters, intermediate observations, and KPIs,
+- automatic generation of `results.csv` after successful experiment execution,
+- an automated consolidation test,
+- compatibility with the v0.1-v0.3 execution workflow.
+
+Statistical aggregation, visualization, and inferential evaluation remain intentionally deferred to subsequent milestones.
+
 ## Motivation
 
 Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.

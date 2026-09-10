@@ -316,6 +316,110 @@ The v0.6 implementation therefore adds:
 
 This capability was motivated by the ADSim Urban Digital Twin use case, where scientifically meaningful factors such as controller reaction delay are part of the nested scenario configuration rather than a separate flat parameter block.
 
+
+### Milestone v0.7 - Simulation Result Contract
+
+ESE v0.7 formalizes the simulation result contract based on the first
+integration with a real ADSim use case.
+
+The methodological evaluation chain is:
+
+```text
+controlled factors / parameters
+        ->
+intermediate observations
+        ->
+outcome KPIs
+```
+
+The three result sections have distinct meanings:
+
+- `parameters` describe controlled or resolved simulation inputs.
+- `intermediate` contains observable states and mechanisms that explain
+  how parameter changes propagate through the simulated system.
+- `kpis` contains task- or outcome-oriented evaluation measures.
+
+Result sections may be nested. ESE recursively converts nested structures
+to dotted experiment-table columns.
+
+For example:
+
+```python
+{
+    "intermediate": {
+        "sensor_state": {
+            "coverage_ratio_mean": 0.725,
+            "coverage_ratio_max": 0.825,
+            "evaluated_frames": 256,
+        }
+    }
+}
+```
+
+becomes:
+
+```text
+intermediate.sensor_state.coverage_ratio_mean
+intermediate.sensor_state.coverage_ratio_max
+intermediate.sensor_state.evaluated_frames
+```
+
+Numerical and boolean `intermediate.*` observations are descriptively
+aggregated in `summary.csv`, analogous to numerical and boolean
+`kpis.*`.
+
+This preserves the semantic distinction between explanatory observations
+and outcome KPIs while allowing both levels to be evaluated
+statistically.
+
+A representative reference chain is:
+
+```text
+rain severity
+    ->
+sensor-state image coverage
+    ->
+perception behaviour
+    ->
+AEB / safety outcome
+```
+
+Simulation-specific measurement logic remains outside the generic ESE
+framework. Such use cases act as consumers of the generic experiment
+contract.
+
+#### Canonical experiment seed
+
+For every resolved run, `experiment.seed` is the canonical stochastic
+realization seed controlled by ESE.
+
+Integrated simulations should use:
+
+```python
+config["experiment"]["seed"]
+```
+
+as their stochastic seed.
+
+With repetitions, ESE derives deterministic per-repetition seeds from
+`experiment.base_seed`. The same repetition seed is reused across
+parameter combinations, supporting paired comparisons between factor
+settings.
+
+The v0.7 milestone therefore adds:
+
+- recursive result flattening,
+- descriptive aggregation of intermediate observations,
+- a formal distinction between parameters, intermediate observations,
+  and outcome KPIs,
+- a canonical ESE-controlled experiment seed,
+- regression tests for the extended result contract.
+
+Execution concerns such as graphical viewers, headless operation,
+plotting, and simulator-specific evidence generation remain separate
+from this semantic result contract.
+
+
 ## Motivation
 
 Individual simulation runs can demonstrate specific system behavior, but they provide only limited evidence about general relationships, influential parameters, interactions, or the robustness of the observed results.

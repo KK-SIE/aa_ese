@@ -10,11 +10,23 @@ def _flatten_section(
     prefix: str,
     values: dict[str, Any],
 ) -> dict[str, Any]:
-    """Flatten one result section using dotted column names."""
-    return {
-        f"{prefix}.{key}": value
-        for key, value in values.items()
-    }
+    """Recursively flatten one result section using dotted column names."""
+    flattened: dict[str, Any] = {}
+
+    for key, value in values.items():
+        dotted_key = f"{prefix}.{key}"
+
+        if isinstance(value, dict):
+            flattened.update(
+                _flatten_section(
+                    dotted_key,
+                    value,
+                )
+            )
+        else:
+            flattened[dotted_key] = value
+
+    return flattened
 
 
 def consolidate_results(output_directory: str | Path) -> Path:

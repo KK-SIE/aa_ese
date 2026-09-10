@@ -52,10 +52,13 @@ def aggregate_results(output_directory: str | Path) -> Path:
         else parameter_columns
     )
 
-    kpi_columns = [
+    result_columns = [
         column
         for column in rows[0]
-        if column.startswith("kpis.")
+        if (
+            column.startswith("intermediate.")
+            or column.startswith("kpis.")
+        )
     ]
 
     groups: dict[tuple[str, ...], list[dict[str, str]]] = OrderedDict()
@@ -72,7 +75,7 @@ def aggregate_results(output_directory: str | Path) -> Path:
             for column, value in zip(grouping_columns, key)
         }
 
-        for column in kpi_columns:
+        for column in result_columns:
             values = [row[column] for row in group_rows]
 
             bool_values = [_parse_bool(value) for value in values]

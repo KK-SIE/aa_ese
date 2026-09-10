@@ -111,5 +111,79 @@ class TestESEV05Aggregation(unittest.TestCase):
             )
 
 
+    def test_intermediate_observations_are_descriptively_aggregated(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_directory = Path(temp_directory)
+            results_path = output_directory / "results.csv"
+
+            fieldnames = [
+                "run",
+                "repetition",
+                "seed",
+                "parameters.rain_severity",
+                "intermediate.sensor_state.coverage_ratio_mean",
+            ]
+
+            rows = [
+                {
+                    "run": 1,
+                    "repetition": 1,
+                    "seed": 42,
+                    "parameters.rain_severity": "L2",
+                    "intermediate.sensor_state.coverage_ratio_mean": 0.70,
+                },
+                {
+                    "run": 2,
+                    "repetition": 2,
+                    "seed": 43,
+                    "parameters.rain_severity": "L2",
+                    "intermediate.sensor_state.coverage_ratio_mean": 0.75,
+                },
+                {
+                    "run": 3,
+                    "repetition": 3,
+                    "seed": 44,
+                    "parameters.rain_severity": "L2",
+                    "intermediate.sensor_state.coverage_ratio_mean": 0.80,
+                },
+            ]
+
+            with results_path.open(
+                "w", encoding="utf-8", newline=""
+            ) as file:
+                writer = csv.DictWriter(
+                    file,
+                    fieldnames=fieldnames,
+                )
+                writer.writeheader()
+                writer.writerows(rows)
+
+            summary_path = aggregate_results(output_directory)
+
+            with summary_path.open(
+                "r", encoding="utf-8", newline=""
+            ) as file:
+                rows = list(csv.DictReader(file))
+
+            self.assertEqual(len(rows), 1)
+            row = rows[0]
+
+            prefix = (
+                "intermediate.sensor_state."
+                "coverage_ratio_mean"
+            )
+
+            self.assertEqual(row[f"{prefix}.count"], "3")
+            self.assertAlmostEqual(
+                float(row[f"{prefix}.mean"]), 0.75
+            )
+            self.assertAlmostEqual(
+                float(row[f"{prefix}.min"]), 0.70
+            )
+            self.assertAlmostEqual(
+                float(row[f"{prefix}.max"]), 0.80
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -109,5 +109,74 @@ class TestESEV04Consolidation(unittest.TestCase):
             self.assertEqual(rows[1]["kpis.critical"], "True")
 
 
+    def test_nested_result_sections_are_recursively_flattened(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_directory:
+            output_directory = Path(temp_directory)
+
+            run_directory = output_directory / "run_001_seed_42"
+            run_directory.mkdir()
+
+            resolved_config = {
+                "experiment": {
+                    "run": 1,
+                    "repetition": 1,
+                    "seed": 42,
+                }
+            }
+
+            result = {
+                "parameters": {
+                    "rain_severity": "L2",
+                },
+                "intermediate": {
+                    "sensor_state": {
+                        "coverage_ratio_mean": 0.725,
+                        "coverage_ratio_max": 0.825,
+                        "evaluated_frames": 256,
+                    }
+                },
+                "kpis": {
+                    "collision_occurred": False,
+                },
+            }
+
+            with (run_directory / "resolved_config.yaml").open(
+                "w", encoding="utf-8"
+            ) as file:
+                yaml.safe_dump(resolved_config, file)
+
+            with (run_directory / "result.json").open(
+                "w", encoding="utf-8"
+            ) as file:
+                json.dump(result, file)
+
+            results_path = consolidate_results(output_directory)
+
+            with results_path.open(
+                "r", encoding="utf-8", newline=""
+            ) as file:
+                rows = list(csv.DictReader(file))
+
+            self.assertEqual(len(rows), 1)
+            row = rows[0]
+
+            self.assertEqual(
+                row["intermediate.sensor_state.coverage_ratio_mean"],
+                "0.725",
+            )
+            self.assertEqual(
+                row["intermediate.sensor_state.coverage_ratio_max"],
+                "0.825",
+            )
+            self.assertEqual(
+                row["intermediate.sensor_state.evaluated_frames"],
+                "256",
+            )
+            self.assertEqual(
+                row["kpis.collision_occurred"],
+                "False",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
